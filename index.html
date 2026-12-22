@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>晚安流星 · Goodnight Star</title>
+<meta name="description" content="寫一句話給一個人。對方點開連結，會看到流星劃過夜空，帶著你的話。不用註冊，不用下載。">
+<meta name="theme-color" content="#0B0F1E">
+<meta property="og:title" content="✦ 晚安流星 · Goodnight Star">
+<meta property="og:description" content="有人送你一顆星星。Someone sent you a star.">
+<style>
+:root{--night:#0B0F1E;--sheet:#12162B;--ink:#F4EFE6;--ink2:rgba(244,239,230,.68);--ink3:rgba(244,239,230,.44);--line:rgba(244,239,230,.18);--fill:rgba(244,239,230,.07);--gold:#F2C66D;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;--serif:"Noto Serif TC","Songti TC","Noto Serif CJK TC","PMingLiU",serif}
+body[data-lang=ja]{--sans:-apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;--serif:"Hiragino Mincho ProN","Noto Serif JP","Yu Mincho",serif}
+body[data-lang=ko]{--sans:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;--serif:"AppleMyungjo","Noto Serif KR","Nanum Myeongjo",serif}
+body[data-lang=en]{--sans:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;--serif:"New York","Iowan Old Style",Georgia,serif}
+body[data-lang=en] .mark{letter-spacing:.08em}
+body[data-lang=ko] :is(h1,h2,p,button){word-break:keep-all}
+body[data-lang=ja] :is(h1,h2){word-break:auto-phrase}
+.stores{display:flex;gap:10px;justify-content:center;margin-top:12px}.stores a{color:var(--ink2);font-size:13px;text-underline-offset:3px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]:not(#toast){display:none!important}
+html,body{margin:0;height:100%;background:var(--night);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+#sky{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(11,15,30,.34) 0%,rgba(11,15,30,.1) 42%,rgba(11,15,30,.9) 100%);transition:background .6s}
+body.reading #shade{background:linear-gradient(180deg,rgba(11,15,30,.6) 0%,rgba(11,15,30,.86) 38%,rgba(11,15,30,.95) 100%)}
+header{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:max(14px,env(safe-area-inset-top)) 20px 0;pointer-events:none}
+header>*{pointer-events:auto}
+body.reading header{background:linear-gradient(180deg,rgba(11,15,30,.96) 62%,rgba(11,15,30,0));padding-bottom:14px}
+.mark{font-family:var(--serif);font-size:17px;letter-spacing:.24em;color:var(--ink);background:none;border:0;padding:10px 8px;cursor:pointer}
+.icon{width:44px;height:44px;border-radius:50%;border:0;background:none;color:var(--ink2);cursor:pointer;display:grid;place-items:center}
+.icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+main{position:relative;z-index:2;max-width:460px;margin:0 auto;min-height:100dvh;padding:76px 26px calc(26px + env(safe-area-inset-bottom));display:flex;flex-direction:column;pointer-events:none}
+main>section{pointer-events:none;flex:1;display:flex;flex-direction:column;animation:in .7s ease both}
+main>section>*{pointer-events:auto}
+main>section[hidden]{display:none}
+body.reading main,body.reading main>section{pointer-events:auto}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.grow{flex:1;pointer-events:none!important}
+.label{font-size:13px;letter-spacing:.06em;color:var(--ink2);margin:0 0 10px}
+h1{font-size:30px;line-height:1.4;font-weight:500;margin:0;text-wrap:balance}
+h2{font-size:22px;line-height:1.42;font-weight:500;margin:0}
+p{font-size:15px;line-height:1.6;color:var(--ink2);margin:10px 0 0}
+.small{font-size:12px;line-height:1.5;color:var(--ink3)}
+button{font-family:inherit}
+.pill,.ghost{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border-radius:999px;font-size:16px;font-weight:600;cursor:pointer;padding:0 26px;transition:transform .12s,opacity .2s}
+.pill{background:var(--ink);color:var(--night);border:0}
+.pill.gold{background:var(--gold)}
+.ghost{background:none;color:var(--ink);border:.5px solid rgba(244,239,230,.42);font-weight:500;min-height:50px;font-size:15px}
+.pill:active,.ghost:active{transform:scale(.98)}
+.pill:disabled{opacity:.3;cursor:default}
+.link{background:none;border:0;color:var(--ink2);font-size:15px;min-height:48px;padding:0 14px;cursor:pointer;align-self:center}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+input:focus-visible,textarea:focus-visible{outline:none}
+.star:focus-within{border-color:rgba(244,239,230,.5)}
+.stack{display:flex;flex-direction:column;gap:10px;margin-top:24px}
+input[type=text],textarea{width:100%;background:var(--fill);border:.5px solid var(--line);border-radius:16px;color:var(--ink);font-family:inherit;font-size:16px;padding:14px 16px;outline:none;resize:none}
+textarea{font-family:var(--serif);font-size:19px;line-height:1.6;min-height:118px;display:block}
+input::placeholder,textarea::placeholder{color:var(--ink3)}
+input:focus,textarea:focus{border-color:rgba(244,239,230,.5)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.star{background:rgba(11,15,30,.5);border:.5px solid var(--line);border-radius:24px;padding:12px;margin-top:12px}
+.star.isgold{border-color:rgba(242,198,109,.7)}
+.star textarea{background:none;border:0;padding:8px 8px 0}
+.row{display:flex;align-items:center;gap:2px;margin-top:4px}
+.dot{width:40px;height:40px;border-radius:50%;border:0;background:none;cursor:pointer;display:grid;place-items:center;padding:0}
+.dot i{width:20px;height:20px;border-radius:50%;display:block;box-shadow:0 0 0 0 transparent;transition:box-shadow .15s}
+.dot[aria-checked=true] i{box-shadow:0 0 0 3px var(--night),0 0 0 3.5px var(--ink)}
+.count{margin-left:auto;font-size:12px;color:var(--ink3);padding-right:8px;font-variant-numeric:tabular-nums}
+.chip{background:none;border:.5px solid var(--line);color:var(--ink2);border-radius:999px;font-size:13px;min-height:36px;padding:0 14px;cursor:pointer;font-family:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.foot{display:flex;align-items:center;border-top:.5px solid var(--line);margin-top:8px}
+.goldpick{flex:1;background:none;border:0;color:var(--ink2);font-size:13px;min-height:44px;padding:0 8px;cursor:pointer;font-family:inherit;text-align:left}
+.goldpick[aria-pressed=true]{color:var(--gold)}
+.x{background:none;border:0;color:var(--ink3);font-size:13px;min-height:44px;padding:0 8px;cursor:pointer;font-family:inherit}
+.words{font-family:var(--serif);font-size:23px;line-height:1.65;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;color:var(--ink)}
+.words.gold{color:#FFE9B8}
+.center{align-items:center;text-align:center}
+.dots{display:flex;gap:7px;justify-content:center;margin-bottom:8px}
+.dots i{width:5px;height:5px;border-radius:50%;background:rgba(244,239,230,.25)}
+.dots i.on{background:var(--ink)}
+#msg{opacity:0;transform:scale(.97);transition:opacity .8s,transform .8s;display:flex;flex-direction:column;align-items:center;width:100%}
+#msg.show{opacity:1;transform:none}
+#banner{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 16px calc(8px + env(safe-area-inset-bottom));background:rgba(18,22,43,.94);border-top:.5px solid var(--line);font-size:13px;color:var(--ink2)}
+#banner button{background:none;border:0;color:var(--ink);font-size:13px;min-height:40px;padding:0 10px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-family:inherit}
+#toast{position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:8;background:rgba(18,22,43,.95);border:.5px solid var(--line);border-radius:999px;padding:10px 18px;font-size:14px;white-space:nowrap;transition:opacity .3s}
+#toast[hidden]{display:block;opacity:0;pointer-events:none}
+#credit{position:fixed;left:0;right:0;bottom:6px;z-index:1;text-align:center;font-size:10px;color:rgba(244,239,230,.34);pointer-events:none}
+body.reading #credit,body.hasbanner #credit{display:none}
+@media (prefers-reduced-motion:reduce){main>section{animation:none}#msg{transition:opacity .3s}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas><div id="shade"></div>
+<header>
+  <button class="mark" id="home"></button>
+  <button class="icon" id="snd" aria-pressed="true" data-aria="sound"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path id="sndOn" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11"/><path id="sndOff" d="M16 9.5l5 5M21 9.5l-5 5" style="display:none"/></svg></button>
+</header>
+
+<main>
+  <!-- 首頁 -->
+  <section id="vHome" hidden>
+    <div class="grow"></div>
+    <p class="label" id="season"></p>
+    <h1 id="hero" data-th="hero"></h1>
+    <p data-t="desc"></p>
+    <div class="stack"><button class="pill" id="goWrite" data-t="goWrite"></button></div>
+    <p class="small" style="margin-top:18px;margin-bottom:18px" data-t="wishHint"></p>
+  </section>
+
+  <!-- 寫 -->
+  <section id="vWrite" hidden>
+    <h2 id="wTitle"></h2>
+    <p id="wSub" data-t="wSub"></p>
+    <div class="two" style="margin-top:18px">
+      <input type="text" id="to" maxlength="12" data-ph="toPh" autocomplete="off" data-aria="toAria">
+      <input type="text" id="from" maxlength="12" data-ph="fromPh" autocomplete="off" data-aria="fromAria">
+    </div>
+    <div class="chips" id="starters" data-aria="starters"></div>
+    <div id="stars"></div>
+    <button class="ghost" id="add" style="margin-top:12px"></button>
+    <div class="stack"><button class="pill" id="make" disabled data-t="make"></button></div>
+    <p class="small" style="margin-top:14px" data-t="privacy"></p>
+  </section>
+
+  <!-- 做好了 -->
+  <section id="vDone" hidden>
+    <div class="grow"></div>
+    <h1 data-t="done"></h1>
+    <p id="dSub"></p>
+    <input type="text" id="url" readonly data-aria="urlAria" style="margin-top:18px;font-size:13px;color:var(--ink2)">
+    <div class="stack" style="margin-top:12px">
+      <button class="pill" id="copy" data-t="copy"></button>
+      <button class="ghost" id="share" hidden data-t="shareOther"></button>
+      <button class="ghost" id="preview" data-t="preview"></button>
+    </div>
+    <p class="small" id="frameNote" hidden style="margin-top:14px" data-t="frameNote"></p>
+    <button class="link" id="again" data-t="again"></button>
+  </section>
+
+  <!-- 收到的人：打開前 -->
+  <section id="vOpen" hidden class="center">
+    <div class="grow"></div>
+    <p class="label" id="oTo"></p>
+    <h1 id="oTitle"></h1>
+    <p data-t="quiet"></p>
+    <div class="stack" style="width:100%"><button class="pill" id="watch" data-t="watch"></button></div>
+    <div class="grow"></div>
+  </section>
+
+  <!-- 收到的人：看 -->
+  <section id="vWatch" hidden class="center">
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <div class="grow"></div>
+    <div id="msg" aria-live="polite">
+      <p class="label" id="mLabel"></p>
+      <p class="words" id="mText"></p>
+      <p class="small" id="mNote" style="margin-top:16px"></p>
+      <div class="stack" style="width:auto;margin-top:30px"><button class="pill" id="caught" style="width:auto;min-width:150px"></button></div>
+    </div>
+    <div class="grow"></div>
+  </section>
+
+  <!-- 收到的人：看完 -->
+  <section id="vEnd" hidden class="center">
+    <div class="grow"></div>
+    <h1 id="eTitle"></h1>
+    <p data-t="endSub"></p>
+    <div class="stack" style="width:100%">
+      <button class="pill" id="reply"></button>
+      <button class="ghost" id="toApp" hidden data-t="toApp"></button>
+    </div>
+    <p class="small" id="appNote" style="margin-top:14px"></p>
+    <div class="stores" id="stores"><a id="getPlay" href="" target="_blank" rel="noopener">Google Play</a><a id="getIos" href="" target="_blank" rel="noopener">App Store</a></div>
+    <button class="link" id="rewatch" data-t="rewatch"></button>
+    <div class="grow"></div>
+  </section>
+
+  <!-- 連結壞了 -->
+  <section id="vBad" hidden class="center">
+    <div class="grow"></div>
+    <h1 data-t="badTitle"></h1>
+    <p data-t="badSub"></p>
+    <div class="stack" style="width:100%"><button class="pill" id="badWrite" data-t="badWrite"></button></div>
+    <div class="grow"></div>
+  </section>
+</main>
+
+<div id="banner" hidden><span data-t="banner"></span> <button id="back" data-t="back"></button></div>
+<div id="toast" hidden role="status"></div>
+<div id="credit"></div>
+
+<script id="codec">
+'use strict';
+/* ============ 連結格式（和 Android 版 StarLink.kt 相同） ============
+   #s=base64url(JSON {v:1, f:送的人, o:收的人, s:[{t:文字, c:顏色0-4, g:1?}]})
+   整份禮物都在網址裡，沒有後端。讀進來的內容一律當純文字處理。 */
+const MAX_TEXT=80,MAX_NAME=12,MAX_STARS=5;
+const clean=s=>String(s==null?'':s).replace(/[\u0000-\u0009\u000B-\u001F\u007F-\u009F]/g,'').trim();
+const cleanName=s=>clean(s).replace(/\n/g,' ').slice(0,MAX_NAME);
+function encodeGift(g){
+  const json=JSON.stringify({v:1,f:g.from.slice(0,MAX_NAME),o:g.to.slice(0,MAX_NAME),s:g.stars.slice(0,MAX_STARS).map(s=>s.gold?{t:s.text.slice(0,MAX_TEXT),c:s.color,g:1}:{t:s.text.slice(0,MAX_TEXT),c:s.color})});
+  let bin='';new TextEncoder().encode(json).forEach(b=>bin+=String.fromCharCode(b));
+  return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function decodeGift(d){
+  try{
+    if(typeof d!=='string'||!d.trim()||d.length>6000)return null;
+    let b=d.trim().replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';
+    const o=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0))));
+    if(!o||typeof o!=='object'||!Array.isArray(o.s))return null;
+    let goldUsed=false;const stars=[];
+    for(const s of o.s.slice(0,MAX_STARS)){
+      if(!s||typeof s!=='object'||Array.isArray(s))continue;
+      const text=clean(typeof s.t==='string'?s.t:'').slice(0,MAX_TEXT);if(!text)continue;
+      const gold=s.g===1&&!goldUsed;if(gold)goldUsed=true;
+      const c=Number.isInteger(s.c)?Math.min(4,Math.max(0,s.c)):0;
+      stars.push({text,color:c,gold});
+    }
+    if(!stars.length)return null;
+    return {from:cleanName(typeof o.f==='string'?o.f:''),to:cleanName(typeof o.o==='string'?o.o:''),stars};
+  }catch(e){return null;}
+}
+</script>
+
+<script>
+'use strict';
+
+/* ============ 基本工具 ============ */
+const $=id=>document.getElementById(id);
+const COLS=['#F4EFE6','#8FB3E8','#F6B58E','#9C95C9','#E7A3BE'];
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const framed=(()=>{try{return self!==top;}catch(e){return true;}})();
+const store={get(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+/* 中文和英數之間留一個空白：來自媽媽／來自 Ivy */
+const latin=c=>!!c&&c.charCodeAt(0)<0x2E80;
+const pre=(p,name)=>latin(name[0])?`${p} ${name}`:p+name;
+const post=(name,sfx)=>latin(name[name.length-1])?`${name} ${sfx}`:name+sfx;
+const rgb=h=>{const n=parseInt(h.slice(1),16);return `${n>>16},${n>>8&255},${n&255}`;};
+/* ============ 語言：收到的人用自己瀏覽器的語言；?lang=zh|en|ja|ko 可以指定 ============ */
+const I18N={
+zh:{name:'晚安流星',tagline:'把一句話變成一顆流星',
+ desc:'寫一句話給一個人。對方點開連結，會看到流星劃過夜空，帶著你的話。不用註冊，不用下載。',
+ home:'回到首頁',sound:'音效',hero:'把一句說不出口的話，<br>變成一顆流星。',heroDec:'把今年的謝謝，<br>變成一顆流星。',dec:'年末了',jan:'新的一年',
+ goWrite:'寫一顆星星',wishHint:'在夜空上長按，可以許一個願。',wTitle:'寫給一個人',wReply:'回一顆給{to}',wSub:'一句就好。當面很難說的，也可以。',
+ toPh:'給誰（可不填）',fromPh:'你是誰（可不填）',toAria:'給誰，可以不填',fromAria:'你的名字，可以不填',starters:'不知道怎麼開頭的話',
+ add:'＋ 再寫一顆',addN:'＋ 再寫一顆（還可以 {n} 顆）',make:'變成流星',privacy:'你寫的話會放在連結裡，不會存到任何伺服器。拿到連結的人都看得到，所以別寫密碼這類東西。',
+ done:'做好了。',dSub:'把這個連結傳給{to}。點開，就會看到流星帶著你的話劃過。',them:'他',urlAria:'星星的連結',copy:'複製連結',shareOther:'用其他方式分享',preview:'看看對方會看到什麼',
+ frameNote:'你現在是在預覽環境裡，這個連結只有你自己打得開。網頁放上正式網址之後，產生的連結才能傳給別人。',again:'再寫一份給別人',
+ forTo:'給{to}',sent:'{from}送你{n}顆星星',sentAnon:'有人送你{n}顆星星',quiet:'找個安靜的幾秒鐘，再打開。',watch:'看星星',
+ caught:'接住了',catchGold:'接住它',endAll:'都接住了。',endOne:'接住了。',endSub:'這些話會一直在這個連結裡。想看的時候，再打開就好。',
+ reply:'回一顆給{from}',toApp:'收進晚安流星 App',appNote:'要先裝好 App 才打得開。',getApp:'晚安流星是每晚一分鐘的懶人日記，朋友送的星星也能收在裡面。',
+ rewatch:'再看一次',badTitle:'這個連結好像不完整。',badSub:'可能是複製的時候少了一段。請對方再傳一次看看。',badWrite:'自己寫一顆',
+ banner:'預覽：這是對方會看到的畫面',back:'回去',photo:'攝影',wished:'許好了。',
+ st:['謝謝你那天……','今年最想跟你說的是……','有件事一直沒說……','想到你的時候……'],already:'已經有字了，就照你想的寫吧。',
+ ph1:'想對他說的一句話',ph2:'還想說的另一句',starN:'第 {n} 顆星星的內容',colors:'星星的顏色',colorN:'顏色 {n}',
+ goldOn:'✦ 這是最想讓他記得的一顆',goldOff:'✦ 設成最想讓他記得的一顆',remove:'拿掉',removeN:'拿掉第 {n} 顆',
+ copied:'複製好了。',copyFail:'請長按上面的連結來複製。',shareText:'我送了你一顆星星，點開來看：',fromL:'來自{from}',friend:'一位朋友',
+ goldNote:'{from}最想讓你記得的一顆。',onlyThem:'這是對方才會按的按鈕。',
+ places:['拉西亞天文台','查南托高原','拉西亞的星軌','阿塔卡瑪沙漠','帕瑞納天文台'],num:n=>['','一','兩','三','四','五'][n]},
+en:{name:'Goodnight Star',tagline:'Turn a few words into a shooting star',
+ desc:'Write a line to someone. When they open the link, a shooting star crosses the night sky carrying your words. No sign-up, no download.',
+ home:'Back to home',sound:'Sound',hero:'The words you can’t quite say,<br>sent as a shooting star.',heroDec:'This year’s thank-yous,<br>sent as shooting stars.',dec:'Year’s end',jan:'A new year',
+ goWrite:'Write a star',wishHint:'Press and hold the sky to make a wish.',wTitle:'Write to someone',wReply:'Send one back to {to}',wSub:'One line is enough. Even the things that are hard to say in person.',
+ toPh:'To (optional)',fromPh:'From (optional)',toAria:'Who it’s for, optional',fromAria:'Your name, optional',starters:'Ways to begin',
+ add:'+ Add another star',addN:'+ Add another star ({n} left)',make:'Make it a shooting star',privacy:'Your words live inside the link and aren’t saved on any server. Anyone with the link can read them, so don’t include things like passwords.',
+ done:'Done.',dSub:'Send this link to {to}. When they open it, a shooting star will carry your words across the sky.',them:'them',urlAria:'Link to your star',copy:'Copy link',shareOther:'Share another way',preview:'See what they’ll see',
+ frameNote:'You’re in a preview, so only you can open this link. Once the page is on its real address, the links it makes can be sent to anyone.',again:'Write one for someone else',
+ forTo:'For {to}',sent:'{from} sent you {n}',sentAnon:'Someone sent you {n}',quiet:'Find a quiet few seconds, then open it.',watch:'Watch the stars',
+ caught:'Caught it',catchGold:'Catch it',endAll:'You caught them all.',endOne:'You caught it.',endSub:'These words stay in this link. Open it again whenever you like.',
+ reply:'Send one back to {from}',toApp:'Keep it in Goodnight Star',appNote:'You’ll need the app installed first.',getApp:'Goodnight Star is a one-minute diary for lazy nights. Stars from friends are kept there too.',
+ rewatch:'Watch again',badTitle:'This link seems incomplete.',badSub:'Part of it may have been lost when it was copied. Ask them to send it again.',badWrite:'Write your own',
+ banner:'Preview: this is what they’ll see',back:'Back',photo:'Photo',wished:'Wish made.',
+ st:['Thank you for that day…','What I most want to tell you this year is…','There’s something I never said…','When I think of you…'],already:'You’ve already started. Just write what you feel.',
+ ph1:'Something you want to tell them',ph2:'One more thing',starN:'Star {n}',colors:'Star color',colorN:'Color {n}',
+ goldOn:'✦ The one you most want them to remember',goldOff:'✦ Make this the one to remember',remove:'Remove',removeN:'Remove star {n}',
+ copied:'Copied.',copyFail:'Press and hold the link above to copy it.',shareText:'I sent you a star. Open it:',fromL:'From {from}',friend:'a friend',
+ goldNote:'The one {from} most wants you to remember.',onlyThem:'Only the person you send it to can press this.',
+ places:['La Silla Observatory','Chajnantor Plateau','Star trails over La Silla','Atacama Desert','Paranal Observatory'],num:n=>n===1?'a star':['','one','two','three','four','five'][n]+' stars'},
+ja:{name:'おやすみ流れ星',tagline:'ひとことを、流れ星に',
+ desc:'ひとこと書いて、誰かに送ろう。リンクを開くと、あなたの言葉をのせた流れ星が夜空を横切ります。登録もダウンロードもいりません。',
+ home:'ホームへ',sound:'効果音',hero:'言えなかったひとことを、<br>流れ星にして。',heroDec:'今年の「ありがとう」を、<br>流れ星にして。',dec:'年の瀬に',jan:'新しい年',
+ goWrite:'星を書く',wishHint:'夜空を長押しすると、願いごとができます。',wTitle:'誰かに書く',wReply:'{to}に返す',wSub:'ひとことで十分。面と向かって言いにくいことも。',
+ toPh:'だれへ（任意）',fromPh:'あなたの名前（任意）',toAria:'だれへ、空欄でもOK',fromAria:'あなたの名前、空欄でもOK',starters:'書き出しに迷ったら',
+ add:'＋ もうひとつ書く',addN:'＋ もうひとつ書く（あと {n} つ）',make:'流れ星にする',privacy:'書いた言葉はリンクの中だけにあり、どのサーバーにも保存されません。リンクを持っている人は誰でも読めるので、パスワードなどは書かないでください。',
+ done:'できました。',dSub:'このリンクを{to}に送ってください。開くと、あなたの言葉をのせた流れ星が流れます。',them:'相手',urlAria:'星のリンク',copy:'リンクをコピー',shareOther:'ほかの方法で共有',preview:'相手に見える画面を見る',
+ frameNote:'いまはプレビューなので、このリンクはあなたしか開けません。ページが正式なアドレスに置かれると、ここで作ったリンクを誰にでも送れます。',again:'ほかの人にも書く',
+ forTo:'{to}へ',sent:'{from}から星が{n}届きました',sentAnon:'星が{n}届きました',quiet:'静かな数秒をつくってから、開いてください。',watch:'星を見る',
+ caught:'受けとった',catchGold:'受けとめる',endAll:'ぜんぶ受けとりました。',endOne:'受けとりました。',endSub:'この言葉はずっとこのリンクの中にあります。見たくなったら、また開いてください。',
+ reply:'{from}に返す',toApp:'おやすみ流れ星アプリにしまう',appNote:'先にアプリを入れておく必要があります。',getApp:'おやすみ流れ星は、毎晩1分のずぼら日記。友だちからの星もしまっておけます。',
+ rewatch:'もう一度見る',badTitle:'このリンクは途中で切れているようです。',badSub:'コピーのときに一部が欠けたのかもしれません。もう一度送ってもらってください。',badWrite:'自分でも書く',
+ banner:'プレビュー：相手に見える画面です',back:'戻る',photo:'写真',wished:'願いごと、とどきました。',
+ st:['あの日はありがとう……','今年いちばん伝えたいのは……','ずっと言えなかったことがあって……','あなたのことを思うと……'],already:'もう書きはじめていますね。思ったとおりに書いてください。',
+ ph1:'伝えたいひとこと',ph2:'もうひとこと',starN:'{n}つ目の星',colors:'星の色',colorN:'色 {n}',
+ goldOn:'✦ いちばん覚えていてほしいひとつ',goldOff:'✦ いちばん覚えていてほしい星にする',remove:'外す',removeN:'{n}つ目を外す',
+ copied:'コピーしました。',copyFail:'上のリンクを長押ししてコピーしてください。',shareText:'星を送ったよ。開いてみて：',fromL:'{from}より',friend:'友だち',
+ goldNote:'{from}がいちばん覚えていてほしいひとつ。',onlyThem:'これは受けとった人が押すボタンです。',
+ places:['ラ・シヤ天文台','チャナントール高原','ラ・シヤの星の軌跡','アタカマ砂漠','パラナル天文台'],num:n=>['','ひとつ','ふたつ','みっつ','よっつ','いつつ'][n]},
+ko:{name:'잘 자요, 별똥별',tagline:'한마디를 별똥별로',
+ desc:'누군가에게 한 줄을 써 보세요. 링크를 열면 당신의 말을 실은 별똥별이 밤하늘을 가로질러요. 가입도, 다운로드도 필요 없어요.',
+ home:'처음으로',sound:'효과음',hero:'말하지 못한 한마디를<br>별똥별로 보내요.',heroDec:'올해의 고마움을<br>별똥별로 보내요.',dec:'연말이에요',jan:'새해예요',
+ goWrite:'별 쓰기',wishHint:'밤하늘을 길게 누르면 소원을 빌 수 있어요.',wTitle:'누군가에게',wReply:'{to}에게 하나 보내기',wSub:'한 줄이면 충분해요. 직접 말하기 어려운 것도요.',
+ toPh:'받는 사람(선택)',fromPh:'보내는 사람(선택)',toAria:'받는 사람, 선택',fromAria:'내 이름, 선택',starters:'어떻게 시작할지 모르겠다면',
+ add:'+ 하나 더 쓰기',addN:'+ 하나 더 쓰기 ({n}개 남음)',make:'별똥별로 만들기',privacy:'쓴 말은 링크 안에만 있고 어떤 서버에도 저장되지 않아요. 링크를 가진 사람은 누구나 볼 수 있으니 비밀번호 같은 건 쓰지 마세요.',
+ done:'다 됐어요.',dSub:'이 링크를 {to}에게 보내세요. 열면 당신의 말을 실은 별똥별이 지나가요.',them:'그 사람',urlAria:'별 링크',copy:'링크 복사',shareOther:'다른 방법으로 공유',preview:'받는 사람 화면 미리 보기',
+ frameNote:'지금은 미리 보기라서 이 링크는 나만 열 수 있어요. 페이지가 정식 주소에 올라가면 여기서 만든 링크를 누구에게나 보낼 수 있어요.',again:'다른 사람에게도 쓰기',
+ forTo:'{to}에게',sent:'{from}님이 별 {n}를 보냈어요',sentAnon:'누군가 별 {n}를 보냈어요',quiet:'조용한 몇 초를 만들고 열어 보세요.',watch:'별 보기',
+ caught:'받았어요',catchGold:'받기',endAll:'모두 받았어요.',endOne:'받았어요.',endSub:'이 말들은 이 링크 안에 계속 있어요. 보고 싶을 때 다시 열면 돼요.',
+ reply:'{from}에게 하나 보내기',toApp:'잘 자요, 별똥별 앱에 간직하기',appNote:'먼저 앱을 설치해야 열려요.',getApp:'잘 자요, 별똥별은 매일 밤 1분 게으른 일기예요. 친구가 보낸 별도 간직할 수 있어요.',
+ rewatch:'다시 보기',badTitle:'링크가 완전하지 않은 것 같아요.',badSub:'복사할 때 일부가 빠졌을 수 있어요. 다시 보내 달라고 해 보세요.',badWrite:'직접 써 보기',
+ banner:'미리 보기: 받는 사람이 보는 화면이에요',back:'돌아가기',photo:'사진',wished:'소원을 빌었어요.',
+ st:['그날 고마웠어……','올해 꼭 하고 싶은 말은……','말 못 한 게 있는데……','네 생각을 하면……'],already:'이미 쓰고 있네요. 생각나는 대로 써 보세요.',
+ ph1:'전하고 싶은 한마디',ph2:'한마디 더',starN:'{n}번째 별',colors:'별 색',colorN:'색 {n}',
+ goldOn:'✦ 가장 기억해 줬으면 하는 별',goldOff:'✦ 가장 기억해 줬으면 하는 별로 정하기',remove:'빼기',removeN:'{n}번째 빼기',
+ copied:'복사했어요.',copyFail:'위 링크를 길게 눌러 복사하세요.',shareText:'별을 보냈어. 열어 봐:',fromL:'{from}에게서',friend:'친구',
+ goldNote:'{from}님이 가장 기억해 줬으면 하는 별이에요.',onlyThem:'받는 사람이 누르는 버튼이에요.',
+ places:['라 시야 천문대','차이난토르 고원','라 시야의 별 궤적','아타카마 사막','파라날 천문대'],num:n=>['','하나','두 개','세 개','네 개','다섯 개'][n]}};
+const LANG=(()=>{
+  const q=new URLSearchParams(location.search).get('lang');if(q&&I18N[q])return q;
+  for(const l of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'en'])){const s=String(l).toLowerCase();
+    if(s.startsWith('zh'))return 'zh';if(s.startsWith('ja'))return 'ja';if(s.startsWith('ko'))return 'ko';if(s.startsWith('en'))return 'en';}
+  return 'en';})();
+const L=I18N[LANG];
+/* 填名字：中文、日文裡夾英文名字時前後留空白（來自 Ivy／Ivy より） */
+const latinCh=c=>!!c&&c.charCodeAt(0)<0x2E80&&/[A-Za-z0-9]/.test(c);
+function tr(key,vars){let s=L[key];if(vars)for(const k in vars){const v=String(vars[k]);s=s.split('{'+k+'}').join(v);
+  if((LANG==='zh'||LANG==='ja')&&latinCh(v[0]))s=s.replace(new RegExp('([^\\s(（])'+v.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')),'$1 '+v);
+  if((LANG==='zh'||LANG==='ja')&&latinCh(v[v.length-1]))s=s.replace(new RegExp(v.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^\\s。，、.,)）])'),v+' $1');}
+  return s;}
+const STORE={android:'https://play.google.com/store/apps/details?id=app.goodnightstar.android',ios:'https://apps.apple.com/app/id6848162263'};
+function applyStatic(){
+  document.documentElement.lang={zh:'zh-Hant',en:'en',ja:'ja',ko:'ko'}[LANG];document.body.dataset.lang=LANG;
+  document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=L[e.dataset.t];});
+  document.querySelectorAll('[data-th]').forEach(e=>{e.innerHTML=L[e.dataset.th];});
+  document.querySelectorAll('[data-ph]').forEach(e=>{e.placeholder=L[e.dataset.ph];});
+  document.querySelectorAll('[data-aria]').forEach(e=>{e.setAttribute('aria-label',L[e.dataset.aria]);});
+  $('home').textContent=L.name;$('home').setAttribute('aria-label',L.name+'，'+L.home);
+  const md=document.querySelector('meta[name=description]');if(md)md.content=L.desc;
+}
+
+let toastT;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2400);}
+const VIEWS=['vHome','vWrite','vDone','vOpen','vWatch','vEnd','vBad'];
+let view='';
+function show(v){view=v;VIEWS.forEach(id=>$(id).hidden=id!==v);document.body.classList.toggle('reading',v==='vWrite');scrollTo(0,0);busy=v==='vWatch';}
+
+/* ============ 音效（程式合成，很小聲；按右上角可以關） ============ */
+let soundOn=store.get('meteor.sound')!=='0',AC=null,master=null,noise=null;
+function ac(){
+  if(!soundOn)return null;
+  try{
+    if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();master=AC.createGain();master.gain.value=1.5;master.connect(AC.destination);
+      const n=AC.sampleRate*2;noise=AC.createBuffer(1,n,AC.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;}
+    if(AC.state==='suspended')AC.resume().catch(()=>{});
+    return AC;
+  }catch(e){return null;}
+}
+addEventListener('pointerdown',()=>{ac();},true);
+function tone(f,t0,dur,vol,f2){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+dur*.8);
+  g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.015);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g);g.connect(master);o.start(t0);o.stop(t0+dur+.05);}
+function whoosh(t0,dur,vol,f1,f2){const s=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noise;s.loop=true;bp.type='bandpass';bp.Q.value=.9;
+  bp.frequency.setValueAtTime(f1,t0);bp.frequency.exponentialRampToValueAtTime(f2,t0+dur);g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+dur*.35);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+  s.connect(bp);bp.connect(g);g.connect(master);s.start(t0);s.stop(t0+dur+.05);}
+const NOTES=[1046.5,1174.66,1318.51,1567.98,1760];
+function sfx(name,arg){
+  if(!soundOn||!ac()||AC.state!=='running')return;
+  const t=AC.currentTime+.02;
+  try{
+    if(name==='w')whoosh(t,1.3,.1,2600,800);
+    else if(name==='wGold')whoosh(t,2.4,.1,1400,500);
+    else if(name==='ping'){const f=NOTES[(arg||0)%5];tone(f,t,1.8,.05);tone(f*2,t+.02,1.1,.012);}
+    else if(name==='gold')[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,t+i*.13,3.2,.04));
+    else if(name==='catch'){tone(1318.51,t,1.8,.08);tone(1975.53,t+.09,1.6,.05);tone(2637.02,t+.18,1.4,.028);}
+    else if(name==='rise'){tone(440,t,.95,.04,1320);whoosh(t,.9,.05,900,3000);}
+    else if(name==='tick')tone(1318.51,t,.12,.03);
+    else if(name==='open'){tone(987.77,t,.4,.03);tone(1479.98,t+.07,.35,.018);}
+    else if(name==='end'){tone(392,t,2.6,.04);tone(523.25,t+.28,2.8,.032);tone(783.99,t+.56,2.6,.02);}
+  }catch(e){}
+}
+function paintSound(){$('snd').setAttribute('aria-pressed',soundOn);$('sndOn').style.display=soundOn?'':'none';$('sndOff').style.display=soundOn?'none':'';}
+$('snd').onclick=()=>{soundOn=!soundOn;store.set('meteor.sound',soundOn?'1':'0');paintSound();if(soundOn)sfx('ping',2);};paintSound();
+
+/* ============ 夜空 ============ */
+const SCENES=[['potw2214a.jpg','拉西亞天文台','ESO/M. Zamani'],['ann14045a.jpg','查南托高原','ESO/B. Tafreshi (twanight.org)'],['potw1043a.jpg','拉西亞的星軌','Iztok Bončina/ESO'],['potw1222a.jpg','阿塔卡瑪沙漠','ESO/B. Tafreshi (twanight.org)'],['huedepohl-02.jpg','帕瑞納天文台','G. Hüdepohl (atacamaphoto.com)/ESO']];
+const now=new Date(),day=Math.floor((now.getTime()-now.getTimezoneOffset()*60000)/86400000),scene=SCENES[day%SCENES.length];
+const img=new Image();img.src='bg/'+scene[0];
+$('credit').textContent=`${L.places[day%SCENES.length]} · ${L.photo}: ${scene[2]} · CC BY 4.0`;
+const cv=$('sky'),cx=cv.getContext('2d');
+let W=0,H=0,T=0,last=performance.now(),meteors=[],sparks=[],busy=false,press=null,wish=0,idle=0;
+function resize(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);}
+addEventListener('resize',resize);resize();
+function spawn(kind,onArrive){
+  const M=Math.max(W,H);
+  if(kind==='slow'){meteors.push({x:W*1.12,y:H*.05,vx:Math.cos(2.72)*M*.11,vy:Math.sin(2.72)*M*.11,len:M*.5,w:1.8,c:'255,226,170',big:true,told:true});return;}
+  const big=kind!=='small',gold=kind==='gold',a=big?2.45:rnd(2.35,2.6),sp=(gold?.42:big?.55:.9)*M*(reduce&&big?.5:1);
+  meteors.push({x:W*rnd(.55,1.05),y:rnd(-20,H*.14),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,len:big?M*(gold?.42:.32):rnd(60,130),w:gold?4:big?2.4:1.1,c:gold?'242,190,90':big?'255,226,170':'210,218,255',big,gold,told:!big,onArrive});
+  if(big)sfx(gold?'wGold':'w');
+}
+function rise(x,y,c){const tx=x+rnd(-.08,.08)*W,ty=-H,d=Math.hypot(tx-x,ty-y),sp=H*.75;meteors.push({x,y,vx:(tx-x)/d*sp,vy:(ty-y)/d*sp,len:H*.16,w:2.2,c,big:true,told:true});sfx('rise');}
+function glow(x,y,r,c,a){const g=cx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(255,255,255,${a})`);g.addColorStop(.28,`rgba(${c},${a*.7})`);g.addColorStop(1,`rgba(${c},0)`);cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();}
+function frame(t){
+  const dt=Math.min(.05,(t-last)/1000);last=t;T+=dt;
+  cx.fillStyle='#0B0F1E';cx.fillRect(0,0,W,H);
+  if(img.complete&&img.naturalWidth){
+    const z=reduce?1.06:1.1+.05*Math.sin(T*.03),s=Math.max(W/img.naturalWidth,H/img.naturalHeight)*z,dw=img.naturalWidth*s,dh=img.naturalHeight*s;
+    cx.drawImage(img,(W-dw)/2+(reduce?0:Math.sin(T*.02)*(dw-W)*.4),(H-dh)/2+(reduce?0:Math.cos(T*.017)*(dh-H)*.4),dw,dh);
+  }
+  if(Math.random()<dt*.09)spawn('small');
+  idle=press||busy?0:idle+dt;if(idle>25){idle=-60;spawn('slow');}            // 小彩蛋：停著不動 25 秒
+  if(press&&!busy&&press.moved<=14&&t-press.t>300)wish=Math.min(1,wish+dt*1.4); // 小彩蛋：長按許願
+  if(press&&wish>0){cx.strokeStyle=`rgba(255,240,214,${.4*wish})`;cx.lineWidth=1;cx.beginPath();cx.arc(press.x,press.y,26+22*wish,0,7);cx.stroke();glow(press.x,press.y,12+34*wish,'255,236,200',.5+.5*wish);}
+  for(let i=meteors.length-1;i>=0;i--){
+    const m=meteors[i];m.x+=m.vx*dt;m.y+=m.vy*dt;
+    const sp=Math.hypot(m.vx,m.vy),tx=m.x-m.vx/sp*m.len,ty=m.y-m.vy/sp*m.len,g=cx.createLinearGradient(m.x,m.y,tx,ty);
+    g.addColorStop(0,`rgba(255,255,255,${m.big?1:.9})`);g.addColorStop(.35,`rgba(${m.c},${m.big?.7:.32})`);g.addColorStop(1,`rgba(${m.c},0)`);
+    cx.strokeStyle=g;cx.lineWidth=m.w;cx.lineCap='round';cx.beginPath();cx.moveTo(m.x,m.y);cx.lineTo(tx,ty);cx.stroke();
+    glow(m.x,m.y,m.gold?26:m.big?15:6,m.c,1);
+    if(m.big&&Math.random()<(m.gold?1:.6))for(let k=0;k<(m.gold?3:1);k++)sparks.push({x:m.x,y:m.y,vx:rnd(-20,20),vy:rnd(10,40),a:1,c:m.c});
+    if(!m.told&&m.x<W*.62){m.told=true;m.onArrive&&m.onArrive();}
+    if(m.x<-m.len||m.x>W+m.len||m.y>H+m.len||m.y<-m.len)meteors.splice(i,1);
+  }
+  for(let i=sparks.length-1;i>=0;i--){const p=sparks[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.a-=dt*.8;if(p.a<=0){sparks.splice(i,1);continue;}cx.fillStyle=`rgba(${p.c},${p.a})`;cx.beginPath();cx.arc(p.x,p.y,1.1,0,7);cx.fill();}
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+cv.addEventListener('pointerdown',e=>{press={x:e.clientX,y:e.clientY,t:performance.now(),moved:0};wish=0;});
+cv.addEventListener('pointermove',e=>{
+  if(!press)return;press.moved=Math.max(press.moved,Math.hypot(e.clientX-press.x,e.clientY-press.y));
+  if(press.moved>14){wish=0;for(let k=0;k<2;k++)sparks.push({x:e.clientX+rnd(-3,3),y:e.clientY+rnd(-3,3),vx:rnd(-8,8),vy:rnd(-4,14),a:.9,c:'255,240,214'});} // 小彩蛋：滑過留下星塵
+});
+const endPress=()=>{if(press&&wish>.3){rise(press.x,press.y,'244,239,230');toast(L.wished);}press=null;wish=0;};
+cv.addEventListener('pointerup',endPress);cv.addEventListener('pointercancel',()=>{press=null;wish=0;});
+
+/* ============ 寫 ============ */
+const STARTERS=L.st;
+let draft=[],replyTo='';
+function newStar(){return {text:'',color:draft.length%COLS.length,gold:false};}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function renderStars(focus){
+  const box=$('stars');box.textContent='';
+  draft.forEach((s,i)=>{
+    const card=el('div','star'+(s.gold?' isgold':''));
+    const ta=el('textarea');ta.maxLength=MAX_TEXT;ta.rows=3;ta.value=s.text;ta.placeholder=i===0?L.ph1:L.ph2;ta.setAttribute('aria-label',tr('starN',{n:i+1}));
+    const count=el('span','count',`${s.text.length} / ${MAX_TEXT}`);
+    ta.oninput=()=>{s.text=ta.value;count.textContent=`${ta.value.length} / ${MAX_TEXT}`;check();};
+    card.append(ta);
+    const row=el('div','row');row.setAttribute('role','radiogroup');row.setAttribute('aria-label',L.colors);
+    COLS.forEach((c,k)=>{const b=el('button','dot');b.type='button';b.setAttribute('role','radio');b.setAttribute('aria-checked',k===s.color);b.setAttribute('aria-label',tr('colorN',{n:k+1}));const d=el('i');d.style.background=c;b.append(d);
+      b.onclick=()=>{s.color=k;sfx('tick');[...row.querySelectorAll('.dot')].forEach((x,j)=>x.setAttribute('aria-checked',j===k));};row.append(b);});
+    row.append(count);card.append(row);
+    if(draft.length>1){
+      const foot=el('div','foot');
+      const g=el('button','goldpick',s.gold?L.goldOn:L.goldOff);g.type='button';g.setAttribute('aria-pressed',s.gold);
+      g.onclick=()=>{const on=!s.gold;draft.forEach(x=>x.gold=false);s.gold=on;if(on)sfx('gold');renderStars();};
+      const x=el('button','x',L.remove);x.type='button';x.setAttribute('aria-label',tr('removeN',{n:i+1}));x.onclick=()=>{draft.splice(i,1);if(draft.length===1)draft[0].gold=false;renderStars();check();};
+      foot.append(g,x);card.append(foot);
+    }
+    box.append(card);
+    if(focus===i)ta.focus();
+  });
+  $('add').hidden=draft.length>=MAX_STARS;
+  $('add').textContent=draft.length===1?L.add:tr('addN',{n:MAX_STARS-draft.length});
+}
+function check(){$('make').disabled=!draft.some(s=>s.text.trim());}
+function openWrite(to){
+  replyTo=to||'';draft=[];draft.push(newStar());
+  $('to').value=replyTo;$('from').value=store.get('meteor.name');
+  $('wTitle').textContent=replyTo?tr('wReply',{to:replyTo}):L.wTitle;
+  const box=$('starters');box.textContent='';
+  STARTERS.forEach(t=>{const b=el('button','chip',t);b.type='button';b.onclick=()=>{const s=draft[0];if(!s.text.trim()){s.text=t.replace(/(……|…)$/,'');renderStars(0);check();const ta=document.querySelector('#stars textarea');ta.setSelectionRange(ta.value.length,ta.value.length);}else toast(L.already);};box.append(b);});
+  renderStars();check();show('vWrite');
+}
+$('add').onclick=()=>{if(draft.length<MAX_STARS){draft.push(newStar());sfx('tick');renderStars(draft.length-1);}};
+let made=null,madeUrl='';
+$('make').onclick=()=>{
+  const stars=draft.map(s=>({text:clean(s.text).slice(0,MAX_TEXT),color:s.color,gold:s.gold})).filter(s=>s.text);
+  if(!stars.length)return;
+  if(stars.length===1)stars[0].gold=false;
+  const from=cleanName($('from').value),to=cleanName($('to').value);store.set('meteor.name',from);
+  made={from,to,stars};madeUrl=location.origin+location.pathname+'#s='+encodeGift(made);
+  $('url').value=madeUrl;$('dSub').textContent=tr('dSub',{to:to||L.them});
+  $('share').hidden=!navigator.share;$('frameNote').hidden=!framed;
+  show('vDone');stars.forEach((s,i)=>setTimeout(()=>rise(W*rnd(.3,.7),H*.7,rgb(COLS[s.color])),i*260));
+};
+$('url').onclick=e=>e.target.select();
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(madeUrl);toast(L.copied);}
+  catch(e){const u=$('url');u.focus();u.select();let ok=false;try{ok=document.execCommand('copy');}catch(_){}toast(ok?L.copied:L.copyFail);}
+};
+$('share').onclick=()=>{navigator.share({text:L.shareText,url:madeUrl}).catch(()=>{});};
+$('again').onclick=()=>openWrite('');
+$('goWrite').onclick=()=>{sfx('open');openWrite('');};
+$('badWrite').onclick=()=>openWrite('');
+$('home').onclick=()=>{if(preview)return leavePreview();if(location.hash){history.replaceState(null,'',location.pathname+location.search);}route();};
+
+/* ============ 收到的人 ============ */
+let gift=null,order=[],idx=0,preview=false;
+function openGift(g,isPreview){
+  gift=g;preview=!!isPreview;$('banner').hidden=!preview;document.body.classList.toggle('hasbanner',preview);
+  const title=g.from?tr('sent',{from:g.from,n:L.num(g.stars.length)}):tr('sentAnon',{n:L.num(g.stars.length)});
+  $('oTo').textContent=g.to?tr('forTo',{to:g.to}):'';
+  $('oTitle').textContent=title;document.title=title+' · '+L.name;
+  show('vOpen');
+}
+function next(){
+  if(idx>=order.length){
+    $('eTitle').textContent=order.length>1?L.endAll:L.endOne;
+    $('reply').textContent=tr('reply',{from:gift.from||L.them});
+    const ua=navigator.userAgent,android=/Android/i.test(ua),ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+    $('toApp').hidden=!(android||ios)||preview;
+    $('appNote').textContent=L.getApp;$('getPlay').href=STORE.android;$('getIos').href=STORE.ios;$('getPlay').hidden=ios;$('getIos').hidden=android;
+    sfx('end');show('vEnd');return;
+  }
+  const s=order[idx];
+  [...$('dots').children].forEach((d,i)=>d.classList.toggle('on',i<=idx));
+  $('msg').classList.remove('show');
+  spawn(s.gold?'gold':'big',()=>{
+    const who=gift.from||L.friend;
+    $('mLabel').textContent=(s.gold?'✦ ':'')+tr('fromL',{from:who});$('mLabel').style.color=s.gold?'var(--gold)':'';
+    $('mText').textContent=s.text;$('mText').classList.toggle('gold',s.gold);
+    $('mNote').textContent=s.gold?tr('goldNote',{from:who}):'';
+    $('caught').textContent=s.gold?L.catchGold:L.caught;$('caught').classList.toggle('gold',s.gold);
+    $('msg').classList.add('show');sfx(s.gold?'gold':'ping',idx);
+    if(navigator.vibrate)try{navigator.vibrate(s.gold?[12,60,18]:10);}catch(e){}
+  });
+}
+function startWatch(){
+  order=gift.stars.slice().sort((a,b)=>a.gold-b.gold);idx=0;            // 金色的那顆最後出場
+  const dots=$('dots');dots.textContent='';if(order.length>1)order.forEach(()=>dots.append(el('i')));
+  $('msg').classList.remove('show');show('vWatch');setTimeout(next,600);
+}
+$('watch').onclick=()=>{sfx('open');startWatch();};
+$('caught').onclick=()=>{if(!$('msg').classList.contains('show'))return;$('msg').classList.remove('show');sfx('catch');idx++;setTimeout(next,750);};
+$('rewatch').onclick=startWatch;
+$('reply').onclick=()=>{if(preview)return toast(L.onlyThem);openWrite(gift.from);};
+$('toApp').onclick=()=>{location.href='goodnightstar://star?d='+encodeGift(gift);};
+function leavePreview(){preview=false;$('banner').hidden=true;document.body.classList.remove('hasbanner');show('vDone');}
+$('preview').onclick=()=>openGift(made,true);
+$('back').onclick=leavePreview;
+
+/* ============ 進入點 ============ */
+function route(){
+  preview=false;$('banner').hidden=true;document.body.classList.remove('hasbanner');
+  const m=/^#s=(.+)$/.exec(location.hash);
+  if(m){const g=decodeGift(m[1]);if(g)openGift(g,false);else show('vBad');return;}
+  document.title=L.name+' · '+L.tagline;
+  const mo=new Date().getMonth()+1;
+  $('season').textContent=mo===12?L.dec:mo===1?L.jan:'';
+  $('hero').innerHTML=mo===12?L.heroDec:L.hero;
+  show('vHome');
+}
+applyStatic();
+addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>
