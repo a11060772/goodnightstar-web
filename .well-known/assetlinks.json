@@ -1,10 +1,15 @@
-[{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "app.goodnightstar.android",
-    "sha256_cert_fingerprints": [
-      "3C:07:DA:84:AB:F2:50:49:C4:03:8E:1A:40:F7:F2:B8:8E:F6:9B:40:BD:F7:07:08:F5:CE:B3:57:D6:53:13:FF"
-    ]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.goodnightstar.android",
+      "sha256_cert_fingerprints": [
+        "A1:1B:6C:23:65:70:37:31:B0:F1:1E:72:E6:45:D3:63:42:BD:5F:F4:12:C2:33:D8:33:32:46:99:5B:27:16:AD",
+        "3C:07:DA:84:AB:F2:50:49:C4:03:8E:1A:40:F7:F2:B8:8E:F6:9B:40:BD:F7:07:08:F5:CE:B3:57:D6:53:13:FF"
+      ]
+    }
   }
-}]
+]
