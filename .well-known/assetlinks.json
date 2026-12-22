@@ -1,0 +1,10 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "app.goodnightstar.android",
+    "sha256_cert_fingerprints": [
+      "3C:07:DA:84:AB:F2:50:49:C4:03:8E:1A:40:F7:F2:B8:8E:F6:9B:40:BD:F7:07:08:F5:CE:B3:57:D6:53:13:FF"
+    ]
+  }
+}]
