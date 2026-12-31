@@ -4,10 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>晚安流星 · Goodnight Star</title>
-<meta name="description" content="寫一句話給一個人。對方點開連結，會看到流星劃過夜空，帶著你的話。不用註冊，不用下載。">
+<meta name="description" content="有些話當面說不出口，就交給流星吧。對方點開連結，會看見它劃過夜空，把你的話輕輕帶到">
 <meta name="theme-color" content="#0B0F1E">
+<meta property="og:type" content="website">
 <meta property="og:title" content="✦ 晚安流星 · Goodnight Star">
-<meta property="og:description" content="有人送你一顆星星。Someone sent you a star.">
+<meta property="og:description" content="把想說的話，變成一顆流星 · Turn your words into a shooting star">
+<meta property="og:image" content="https://goodnightstar.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{--night:#0B0F1E;--sheet:#12162B;--ink:#F4EFE6;--ink2:rgba(244,239,230,.68);--ink3:rgba(244,239,230,.44);--line:rgba(244,239,230,.18);--fill:rgba(244,239,230,.07);--gold:#F2C66D;
   --sans:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;--serif:"Noto Serif TC","Songti TC","Noto Serif CJK TC","PMingLiU",serif}
@@ -227,6 +232,29 @@ function encodeGift(g){
   const json=JSON.stringify({v:1,f:g.from.slice(0,MAX_NAME),o:g.to.slice(0,MAX_NAME),...(Number.isInteger(g.bg)?{b:g.bg}:{}),s:g.stars.slice(0,MAX_STARS).map(s=>s.gold?{t:s.text.slice(0,MAX_TEXT),c:s.color,g:1}:{t:s.text.slice(0,MAX_TEXT),c:s.color})});
   let bin='';new TextEncoder().encode(json).forEach(b=>bin+=String.fromCharCode(b));
   return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+/* 短連結格式（#2 開頭）：第一個位元組是夜空編號+1（0 代表沒選），後面是「收的人␟送的人␟星星…」，
+   每顆星星第一個字是顏色 0-4（金色那顆再加 5）。比舊的 #s= 格式短一半以上；舊連結照樣打得開 */
+function encodeGift2(g){
+  const body=[g.to.slice(0,MAX_NAME),g.from.slice(0,MAX_NAME),...g.stars.slice(0,MAX_STARS).map(s=>String.fromCharCode(48+s.color+(s.gold?5:0))+s.text.slice(0,MAX_TEXT))].join('\x1f');
+  let bin=String.fromCharCode(Number.isInteger(g.bg)?g.bg+1:0);new TextEncoder().encode(body).forEach(b=>bin+=String.fromCharCode(b));
+  return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function decodeGift2(d){
+  try{
+    if(typeof d!=='string'||!d||d.length>6000)return null;
+    let b=d.replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';
+    const raw=Uint8Array.from(atob(b),c=>c.charCodeAt(0));if(raw.length<4)return null;
+    const parts=new TextDecoder('utf-8',{fatal:true}).decode(raw.subarray(1)).split('\x1f');if(parts.length<3)return null;
+    let goldUsed=false;const stars=[];
+    for(const p of parts.slice(2,2+MAX_STARS)){
+      const k=p.charCodeAt(0)-48;if(!(k>=0&&k<=9))continue;
+      const text=clean(p.slice(1)).slice(0,MAX_TEXT);if(!text)continue;
+      const gold=k>=5&&!goldUsed;if(gold)goldUsed=true;stars.push({text,color:k%5,gold});
+    }
+    if(!stars.length)return null;
+    return {from:cleanName(parts[1]),to:cleanName(parts[0]),stars,bg:raw[0]>=1&&raw[0]<=5?raw[0]-1:null};
+  }catch(e){return null;}
 }
 function decodeGift(d){
   try{
@@ -538,7 +566,7 @@ $('make').onclick=()=>{
   if(!stars.length)return;
   if(stars.length===1)stars[0].gold=false;
   const from=cleanName($('from').value),to=cleanName($('to').value);store.set('meteor.name',from);
-  made={from,to,stars,bg:draftBg};madeUrl=location.origin+location.pathname+'#s='+encodeGift(made);
+  made={from,to,stars,bg:draftBg};madeUrl=(location.hostname==='goodnightstar.com'?location.origin+'/s/':location.origin+location.pathname)+'#2'+encodeGift2(made);
   $('url').value=madeUrl;$('dSub').textContent=tr('dSub',{to:to||L.them});
   $('dFor').textContent=to?tr('forTo',{to}):'';$('dFor').style.color=NY?'var(--gold)':'';$('dTitle').innerHTML=NY?L.nyDone:L.done;$('share').textContent=tr(navigator.share?'shareTo':'copyTo',{to:to||L.them});$('copy').hidden=!navigator.share;
   const dc=$('dCard');dc.textContent='';dc.style.setProperty('--c',rgb(COLS[stars[0].color]));
@@ -611,8 +639,8 @@ $('back').onclick=leavePreview;
 /* ============ 進入點 ============ */
 function route(){
   preview=false;$('banner').hidden=true;document.body.classList.remove('hasbanner');
-  const m=/^#s=(.+)$/.exec(location.hash);
-  if(m){const g=decodeGift(m[1]);if(g)openGift(g,false);else show('vBad');return;}
+  const m=/^#s=(.+)$/.exec(location.hash),m2=/^#2(.+)$/.exec(location.hash);
+  if(m||m2){const g=m2?decodeGift2(m2[1]):decodeGift(m[1]);if(g)openGift(g,false);else show('vBad');return;}
   document.title=L.name+' · '+L.tagline;
   const mo=new Date().getMonth()+1;
   $('season').textContent=NY?L.ny:mo===12?L.dec:mo===1?L.jan:'';if(NY)$('season').style.color='var(--gold)';
